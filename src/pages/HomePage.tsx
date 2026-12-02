@@ -16,6 +16,7 @@ import type { AyatItem, SurahSummary, UnifiedSearchResult } from '../types/app';
 import { TtsSpeechPlayer } from '../components/TtsSpeechPlayer';
 import { WhatsAppShareButton } from '../components/WhatsAppShareButton';
 import { apiUrl, assetUrl } from '../utils/appPaths';
+import { fetchSurahDetailDirect } from '../data/surahCatalog';
 import {
   calculatePrayerTimes,
   calculateQibla,
@@ -43,12 +44,46 @@ export const HomePage: React.FC = () => {
 
   useEffect(() => {
     if (!globalSettings.home_config.show_daily_ayah) return;
-    fetch(apiUrl('/api/quran/daily-ayah'), { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (d?.daily) setDailyAyah(d.daily);
-      })
-      .catch(() => {});
+    let cancelled = false;
+    const surahNum = globalSettings.home_config.daily_ayah_surah || 2;
+    const ayahNum = globalSettings.home_config.daily_ayah_number || 286;
+
+    const loadDaily = async () => {
+      try {
+        const res = await fetch(apiUrl('/api/quran/daily-ayah'), { cache: 'no-store' });
+        const ct = res.headers.get('content-type') || '';
+        if (res.ok && ct.includes('application/json')) {
+          const d = await res.json();
+          if (!cancelled && d?.daily) {
+            setDailyAyah(d.daily);
+            return;
+          }
+        }
+      } catch {
+        // fallback below
+      }
+
+      const direct = await fetchSurahDetailDirect(surahNum);
+      if (!cancelled && direct && direct.ayat.length > 0) {
+        const matched = direct.ayat.find((a) => a.nomorAyat === ayahNum) || direct.ayat[0];
+        setDailyAyah({
+          surah: {
+            nomor: direct.nomor,
+            nama: direct.nama,
+            namaLatin: direct.namaLatin,
+            jumlahAyat: direct.jumlahAyat,
+            tempatTurun: direct.tempatTurun,
+            arti: direct.arti,
+          },
+          ayat: matched,
+        });
+      }
+    };
+
+    void loadDaily();
+    return () => {
+      cancelled = true;
+    };
   }, [
     globalSettings.home_config.show_daily_ayah,
     globalSettings.home_config.daily_ayah_surah,
@@ -66,7 +101,10 @@ export const HomePage: React.FC = () => {
     const handle = setTimeout(() => {
       setSearchingUnified(true);
       fetch(apiUrl(`/api/search?q=${encodeURIComponent(q)}`))
-        .then((r) => (r.ok ? r.json() : null))
+        .then((r) => {
+          const ct = r.headers.get('content-type') || '';
+          return r.ok && ct.includes('application/json') ? r.json() : null;
+        })
         .then((data: UnifiedSearchResult | null) => {
           if (!cancelled && data) setUnifiedResult(data);
         })

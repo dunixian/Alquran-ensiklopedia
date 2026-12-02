@@ -22,6 +22,7 @@ import type { PlayQueueItem, SurahDetail, TafsirAyatItem, UnifiedSearchResult } 
 import { WhatsAppShareButton } from '../components/WhatsAppShareButton';
 import { formatTanggalDDMMYYYY, PLAY_MODE_OPTIONS, RECITER_OPTIONS } from '../utils/indonesiaLocale';
 import { apiUrl } from '../utils/appPaths';
+import { fetchSurahDetailDirect, fetchSurahTafsirDirect } from '../data/surahCatalog';
 
 interface QuranPageProps {
   surahId?: number | null;
@@ -81,29 +82,72 @@ export const QuranPage: React.FC<QuranPageProps> = ({ surahId }) => {
     setDetailError('');
     setOpenTafsirAyah(null);
 
-    Promise.all([
-      fetch(apiUrl(`/api/quran/surah/${surahId}`)).then((r) => (r.ok ? r.json() : Promise.reject(new Error('Gagal memuat surah')))),
-      fetch(apiUrl(`/api/quran/tafsir/${surahId}`)).then((r) => (r.ok ? r.json() : null)),
-    ])
-      .then(([surahRes, tafsirRes]) => {
-        if (surahRes?.surah) {
-          setDetail(surahRes.surah);
-          recordReading(surahRes.surah.nomor, surahRes.surah.namaLatin, 1);
+    let cancelled = false;
+
+    const loadSurahAndTafsir = async () => {
+      try {
+        const [surahRes, tafsirRes] = await Promise.all([
+          fetch(apiUrl(`/api/quran/surah/${surahId}`))
+            .then((r) => {
+              const ct = r.headers.get('content-type') || '';
+              return r.ok && ct.includes('application/json') ? r.json() : null;
+            })
+            .catch(() => null),
+          fetch(apiUrl(`/api/quran/tafsir/${surahId}`))
+            .then((r) => {
+              const ct = r.headers.get('content-type') || '';
+              return r.ok && ct.includes('application/json') ? r.json() : null;
+            })
+            .catch(() => null),
+        ]);
+
+        let resolvedSurah: SurahDetail | null =
+          surahRes?.surah && Array.isArray(surahRes.surah.ayat) && surahRes.surah.ayat.length > 0
+            ? (surahRes.surah as SurahDetail)
+            : null;
+
+        if (!resolvedSurah) {
+          resolvedSurah = await fetchSurahDetailDirect(surahId);
         }
-        if (tafsirRes?.tafsir?.tafsir) {
-          const map: Record<number, string> = {};
-          (tafsirRes.tafsir.tafsir as TafsirAyatItem[]).forEach((t) => {
-            map[t.ayat] = t.teks;
-          });
-          setTafsirMap(map);
+
+        let resolvedTafsirList: TafsirAyatItem[] =
+          Array.isArray(tafsirRes?.tafsir?.tafsir) && tafsirRes.tafsir.tafsir.length > 0
+            ? (tafsirRes.tafsir.tafsir as TafsirAyatItem[])
+            : [];
+
+        if (resolvedTafsirList.length === 0) {
+          const directTafsir = await fetchSurahTafsirDirect(surahId);
+          if (directTafsir) resolvedTafsirList = directTafsir.tafsir;
+        }
+
+        if (cancelled) return;
+
+        if (resolvedSurah && resolvedSurah.ayat.length > 0) {
+          setDetail(resolvedSurah);
+          recordReading(resolvedSurah.nomor, resolvedSurah.namaLatin, 1);
         } else {
-          setTafsirMap({});
+          setDetailError('Gagal memuat data surah. Periksa koneksi internet atau konfigurasi PHP API di server.');
         }
-      })
-      .catch(() => {
-        setDetailError('Gagal memuat data surah. Periksa koneksi server Anda.');
-      })
-      .finally(() => setLoadingDetail(false));
+
+        const map: Record<number, string> = {};
+        resolvedTafsirList.forEach((t) => {
+          map[t.ayat] = t.teks;
+        });
+        setTafsirMap(map);
+      } catch {
+        if (!cancelled) {
+          setDetailError('Gagal memuat data surah. Periksa koneksi server Anda.');
+        }
+      } finally {
+        if (!cancelled) setLoadingDetail(false);
+      }
+    };
+
+    void loadSurahAndTafsir();
+
+    return () => {
+      cancelled = true;
+    };
   }, [surahId, recordReading]);
 
   // Gulir dan sorot ayat target jika URL memiliki #ayat-N

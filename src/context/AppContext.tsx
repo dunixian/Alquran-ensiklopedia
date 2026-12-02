@@ -11,6 +11,7 @@ import type {
   VisitorPreferences,
 } from '../types/app';
 import { apiUrl, appHref, stripBasePath } from '../utils/appPaths';
+import { STATIC_SURAH_CATALOG } from '../data/surahCatalog';
 
 const VISITOR_PREFS_STORAGE_KEY = 'quran_visitor_prefs_v1';
 
@@ -224,7 +225,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [globalSettings, setGlobalSettings] = useState<GlobalSettings>(FALLBACK_SETTINGS);
   const [announcements, setAnnouncements] = useState<GlobalAnnouncement[]>([]);
   const [settingsLoading, setSettingsLoading] = useState(true);
-  const [surahs, setSurahs] = useState<SurahSummary[]>([]);
+  const [surahs, setSurahs] = useState<SurahSummary[]>(STATIC_SURAH_CATALOG);
   const [visitorPrefs, setVisitorPrefs] = useState<VisitorPreferences>(loadVisitorPrefs);
   const [currentPath, setCurrentPath] = useState<string>(() => stripBasePath(window.location.pathname || '/'));
 
@@ -281,9 +282,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => {
     void refreshGlobalSettings();
     fetch(apiUrl('/api/quran/surahs'))
-      .then((r) => (r.ok ? r.json() : null))
+      .then((r) => {
+        const ct = r.headers.get('content-type') || '';
+        return r.ok && ct.includes('application/json') ? r.json() : null;
+      })
       .then((d) => {
-        if (d && Array.isArray(d.surahs)) setSurahs(d.surahs);
+        if (d && Array.isArray(d.surahs) && d.surahs.length > 0) {
+          setSurahs(d.surahs);
+        }
       })
       .catch(() => {});
   }, [refreshGlobalSettings]);

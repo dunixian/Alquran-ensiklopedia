@@ -55,14 +55,18 @@ if ($geminiModel === '' || str_starts_with($geminiModel, 'AIza') || strlen($gemi
     $geminiModel = 'gemini-4-hydrogen';
 }
 
-function httpGetJson(string $url, int $timeoutSec = 10): ?array {
+function httpGetJson(string $url, int $timeoutSec = 12): ?array {
     if (function_exists('curl_init')) {
         $ch = curl_init($url);
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_FOLLOWLOCATION => true,
             CURLOPT_TIMEOUT => $timeoutSec,
-            CURLOPT_CONNECTTIMEOUT => 5,
-            CURLOPT_HTTPHEADER => ['Accept: application/json'],
+            CURLOPT_CONNECTTIMEOUT => 6,
+            CURLOPT_HTTPHEADER => [
+                'Accept: application/json',
+                'User-Agent: Mozilla/5.0 (compatible; AlQuranIndonesia/1.0)',
+            ],
         ]);
         $res = curl_exec($ch);
         $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
@@ -199,6 +203,8 @@ if ($route === '/health' && $method === 'GET') {
     jsonResponse([
         'ok' => true,
         'backend' => 'php-mysql',
+        'dbConnected' => $pdo instanceof PDO,
+        'curlEnabled' => function_exists('curl_init'),
         'locale' => 'id-ID',
         'timezone' => 'Asia/Jakarta',
         'aiConfigured' => $geminiApiKey !== '',

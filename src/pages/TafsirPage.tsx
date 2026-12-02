@@ -5,6 +5,7 @@ import { TtsSpeechPlayer } from '../components/TtsSpeechPlayer';
 import { WhatsAppShareButton } from '../components/WhatsAppShareButton';
 import type { SurahDetail, TafsirAyatItem } from '../types/app';
 import { apiUrl, assetUrl } from '../utils/appPaths';
+import { fetchSurahDetailDirect, fetchSurahTafsirDirect } from '../data/surahCatalog';
 
 export const TafsirPage: React.FC = () => {
   const { surahs, navigate } = useApp();
@@ -20,17 +21,50 @@ export const TafsirPage: React.FC = () => {
   const [imgError, setImgError] = useState(false);
 
   useEffect(() => {
+    let cancelled = false;
     setLoading(true);
-    Promise.all([
-      fetch(apiUrl(`/api/quran/surah/${selectedSurah}`)).then((r) => (r.ok ? r.json() : null)),
-      fetch(apiUrl(`/api/quran/tafsir/${selectedSurah}`)).then((r) => (r.ok ? r.json() : null)),
-    ])
-      .then(([sData, tData]) => {
-        setSurahDetail(sData?.surah || null);
-        setTafsirList(tData?.tafsir?.tafsir || []);
-        setTafsirSource(tData?.tafsir?.source || 'Kementerian Agama RI');
-      })
-      .finally(() => setLoading(false));
+
+    const loadTafsir = async () => {
+      try {
+        const [sData, tData] = await Promise.all([
+          fetch(apiUrl(`/api/quran/surah/${selectedSurah}`))
+            .then((r) => {
+              const ct = r.headers.get('content-type') || '';
+              return r.ok && ct.includes('application/json') ? r.json() : null;
+            })
+            .catch(() => null),
+          fetch(apiUrl(`/api/quran/tafsir/${selectedSurah}`))
+            .then((r) => {
+              const ct = r.headers.get('content-type') || '';
+              return r.ok && ct.includes('application/json') ? r.json() : null;
+            })
+            .catch(() => null),
+        ]);
+
+        let resolvedSurah = sData?.surah?.ayat?.length ? sData.surah : null;
+        if (!resolvedSurah) {
+          resolvedSurah = await fetchSurahDetailDirect(selectedSurah);
+        }
+
+        let resolvedTafsir = tData?.tafsir?.tafsir?.length ? tData.tafsir : null;
+        if (!resolvedTafsir) {
+          resolvedTafsir = await fetchSurahTafsirDirect(selectedSurah);
+        }
+
+        if (!cancelled) {
+          setSurahDetail(resolvedSurah);
+          setTafsirList(resolvedTafsir?.tafsir || []);
+          setTafsirSource(resolvedTafsir?.source || 'Kementerian Agama RI');
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    void loadTafsir();
+    return () => {
+      cancelled = true;
+    };
   }, [selectedSurah]);
 
   return (
