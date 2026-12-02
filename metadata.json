@@ -1,0 +1,6 @@
+{
+  "name": "Al-Qur’an Indonesia",
+  "description": "Ensiklopedia digital Al-Qur’an berbahasa Indonesia dengan 114 surah, 30 juz, terjemahan Kemenag RI, tafsir, kisah 25 nabi, sains, perkara gaib, AI Explorer, jadwal salat akurat (default Pandeglang, Banten), arah kiblat, doa harian, dan pelacak hafalan.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
