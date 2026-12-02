@@ -14,6 +14,7 @@ import { TtsSpeechPlayer } from '../components/TtsSpeechPlayer';
 import { WhatsAppShareButton } from '../components/WhatsAppShareButton';
 import { useApp } from '../context/AppContext';
 import type { AiExplorerMode, AiExplorerResponsePayload } from '../types/app';
+import { apiUrl } from '../utils/appPaths';
 
 interface ConversationTurn {
   id: string;
@@ -165,7 +166,7 @@ export const AiExplorerPage: React.FC = () => {
     );
 
   useEffect(() => {
-    fetch('/api/ai/status')
+    fetch(apiUrl('/api/ai/status'))
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (d) setAiStatus({ configured: Boolean(d.configured), model: String(d.model || 'gemini-4-hydrogen') });
@@ -187,7 +188,7 @@ export const AiExplorerPage: React.FC = () => {
     ]);
 
     try {
-      const res = await fetch('/api/ai/explore', {
+      const res = await fetch(apiUrl('/api/ai/explore'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ query: clean, mode: chosenMode, history }),

@@ -4,6 +4,7 @@ import { useApp } from '../context/AppContext';
 import { TtsSpeechPlayer } from '../components/TtsSpeechPlayer';
 import { WhatsAppShareButton } from '../components/WhatsAppShareButton';
 import type { SurahDetail, TafsirAyatItem } from '../types/app';
+import { apiUrl, assetUrl } from '../utils/appPaths';
 
 export const TafsirPage: React.FC = () => {
   const { surahs, navigate } = useApp();
@@ -21,8 +22,8 @@ export const TafsirPage: React.FC = () => {
   useEffect(() => {
     setLoading(true);
     Promise.all([
-      fetch(`/api/quran/surah/${selectedSurah}`).then((r) => (r.ok ? r.json() : null)),
-      fetch(`/api/quran/tafsir/${selectedSurah}`).then((r) => (r.ok ? r.json() : null)),
+      fetch(apiUrl(`/api/quran/surah/${selectedSurah}`)).then((r) => (r.ok ? r.json() : null)),
+      fetch(apiUrl(`/api/quran/tafsir/${selectedSurah}`)).then((r) => (r.ok ? r.json() : null)),
     ])
       .then(([sData, tData]) => {
         setSurahDetail(sData?.surah || null);
@@ -80,7 +81,7 @@ export const TafsirPage: React.FC = () => {
           <div className="h-52 overflow-hidden rounded-xl border border-[#E5DFD3] bg-[#EBE6DF] lg:h-full dark:border-[#26322D] dark:bg-[#171F1C]">
             {!imgError ? (
               <img
-                src="/src/assets/images/tafsir_study_desk_1796182937128.jpg"
+                src={assetUrl('/src/assets/images/tafsir_study_desk_1796182937128.jpg')}
                 alt="Kitab tafsir klasik di meja baca perpustakaan"
                 referrerPolicy="no-referrer"
                 onError={() => setImgError(true)}

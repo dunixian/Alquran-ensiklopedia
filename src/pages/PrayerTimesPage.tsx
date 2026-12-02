@@ -13,6 +13,7 @@ import {
   getTimezoneLabel,
   INDONESIAN_CITIES,
 } from '../utils/indonesiaLocale';
+import { assetUrl } from '../utils/appPaths';
 
 export const PrayerTimesPage: React.FC = () => {
   const { globalSettings, effectiveLocation, setPersonalLocation } = useApp();
@@ -175,7 +176,7 @@ export const PrayerTimesPage: React.FC = () => {
       <section className="relative overflow-hidden rounded-xl border border-[#E5DFD3] bg-[#171F1C] dark:border-[#26322D]">
         {!imgError && (
           <img
-            src="/src/assets/images/pandeglang_mosque_banner_1796182937990.jpg"
+            src={assetUrl('/src/assets/images/pandeglang_mosque_banner_1796182937990.jpg')}
             alt="Pelataran masjid Nusantara menjelang Maghrib"
             referrerPolicy="no-referrer"
             onError={() => setImgError(true)}

@@ -191,7 +191,8 @@ function getSurahTafsirPhp(?PDO $pdo, int $nomor): ?array {
 }
 
 $uriPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
-$route = preg_replace('#^/api#', '', $uriPath);
+$route = preg_replace('#^.*?/api(?=/|$)#', '', $uriPath);
+if ($route === '') $route = '/';
 $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
 
 if ($route === '/health' && $method === 'GET') {

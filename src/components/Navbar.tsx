@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Menu, Moon, Sparkles, Sun, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { appHref } from '../utils/appPaths';
 
 export const Navbar: React.FC = () => {
   const { globalSettings, currentPath, navigate, effectiveTheme, setPersonalTheme } = useApp();
@@ -37,7 +38,7 @@ export const Navbar: React.FC = () => {
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-4 py-3.5 sm:px-6 lg:px-8">
         {/* Zona 1: Brand Title tunggal satu baris */}
         <a
-          href="/"
+          href={appHref('/')}
           onClick={(e) => handleNavClick(e, '/')}
           className="flex items-center gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--app-accent)] rounded-md"
         >
@@ -90,7 +91,7 @@ export const Navbar: React.FC = () => {
             return (
               <a
                 key={item.id}
-                href={item.path}
+                href={appHref(item.path)}
                 onClick={(e) => handleNavClick(e, item.path)}
                 className={`whitespace-nowrap shrink-0 py-1 text-sm font-medium transition-colors border-b-2 ${
                   isActive
@@ -148,7 +149,7 @@ export const Navbar: React.FC = () => {
               return (
                 <a
                   key={item.id}
-                  href={item.path}
+                  href={appHref(item.path)}
                   onClick={(e) => handleNavClick(e, item.path)}
                   className={`rounded-lg px-3 py-2.5 text-sm font-medium min-h-[44px] flex items-center ${
                     isActive

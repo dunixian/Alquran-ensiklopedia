@@ -1,23 +1,29 @@
 # Konfigurasi Apache cPanel untuk Aplikasi Al-Qur'an Indonesia (SPA + Keamanan)
+# Mendukung instalasi di domain utama (public_html/) maupun subfolder (misalnya public_html/alquran/)
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  RewriteBase /
 
-  # Lindungi file sensitif & direktori tersembunyi
-  RewriteRule ^(\.env|\.git|database|server|data|node_modules) - [F,L]
+  # Lindungi file sensitif & direktori backend/konfigurasi
+  RewriteRule ^(\.env|\.git|database|server|data|node_modules|config) - [F,L]
 
-  # Teruskan request API ke backend PHP (jika menggunakan mode PHP cPanel)
-  # Catatan: jika menggunakan Node.js Application di cPanel, Passenger akan menangani /api secara otomatis
-  RewriteCond %{REQUEST_URI} ^/api/
-  RewriteCond %{DOCUMENT_ROOT}/api/index.php -f
+  # Teruskan request API ke backend PHP di folder yang sama (root maupun subfolder)
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule ^api/(.*)$ api/index.php [QSA,L]
+
+  # Pastikan file aset Vite & gambar tetap resolusi normal meskipun refresh terjadi pada sub-rute SPA
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^(?:.+/)?(assets/.+)$ $1 [L]
+
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^(?:.+/)?(src/assets/.+)$ $1 [L]
 
   # Jangan rewrite file atau direktori fisik yang ada
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteRule ^ - [L]
 
-  # Semua route SPA (termasuk /quran, /jelajah, /explorer, /juz, /tajwid, /tafsir, /jadwal-salat, /pengaturan) diarahkan ke index.html
+  # Semua route SPA (/quran, /jelajah, /explorer, /juz, /tajwid, /tafsir, /jadwal-salat, /pengaturan) ke index.html
   RewriteRule ^ index.html [L]
 </IfModule>
 

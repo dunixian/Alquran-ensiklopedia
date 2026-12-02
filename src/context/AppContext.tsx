@@ -10,6 +10,7 @@ import type {
   VisitorLocationPreference,
   VisitorPreferences,
 } from '../types/app';
+import { apiUrl, appHref, stripBasePath } from '../utils/appPaths';
 
 const VISITOR_PREFS_STORAGE_KEY = 'quran_visitor_prefs_v1';
 
@@ -225,7 +226,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [settingsLoading, setSettingsLoading] = useState(true);
   const [surahs, setSurahs] = useState<SurahSummary[]>([]);
   const [visitorPrefs, setVisitorPrefs] = useState<VisitorPreferences>(loadVisitorPrefs);
-  const [currentPath, setCurrentPath] = useState<string>(() => window.location.pathname || '/');
+  const [currentPath, setCurrentPath] = useState<string>(() => stripBasePath(window.location.pathname || '/'));
 
   const effectivePlayMode: AudioPlayMode =
     visitorPrefs.playModeOverride ?? globalSettings.audio_config?.default_play_mode ?? 'ayat';
@@ -261,7 +262,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const refreshGlobalSettings = useCallback(async () => {
     try {
-      const res = await fetch('/api/settings/public', { cache: 'no-store' });
+      const res = await fetch(apiUrl('/api/settings/public'), { cache: 'no-store' });
       if (res.ok) {
         const data = (await res.json()) as {
           settings: GlobalSettings;
@@ -279,7 +280,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   useEffect(() => {
     void refreshGlobalSettings();
-    fetch('/api/quran/surahs')
+    fetch(apiUrl('/api/quran/surahs'))
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (d && Array.isArray(d.surahs)) setSurahs(d.surahs);
@@ -288,7 +289,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [refreshGlobalSettings]);
 
   useEffect(() => {
-    const onPopState = () => setCurrentPath(window.location.pathname || '/');
+    const onPopState = () => setCurrentPath(stripBasePath(window.location.pathname || '/'));
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
@@ -296,10 +297,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const navigate = useCallback((path: string) => {
     const [withoutHash, hashPart] = path.split('#');
     const cleanPathname = (withoutHash || '/').split('?')[0] || '/';
+    const targetFullUrl = appHref(path);
     const currentFull = `${window.location.pathname}${window.location.search}${window.location.hash}`;
 
-    if (path !== currentFull) {
-      window.history.pushState({}, '', path);
+    if (targetFullUrl !== currentFull) {
+      window.history.pushState({}, '', targetFullUrl);
       setCurrentPath(cleanPathname);
     }
 

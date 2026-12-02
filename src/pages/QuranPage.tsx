@@ -21,6 +21,7 @@ import { useApp } from '../context/AppContext';
 import type { PlayQueueItem, SurahDetail, TafsirAyatItem, UnifiedSearchResult } from '../types/app';
 import { WhatsAppShareButton } from '../components/WhatsAppShareButton';
 import { formatTanggalDDMMYYYY, PLAY_MODE_OPTIONS, RECITER_OPTIONS } from '../utils/indonesiaLocale';
+import { apiUrl } from '../utils/appPaths';
 
 interface QuranPageProps {
   surahId?: number | null;
@@ -81,8 +82,8 @@ export const QuranPage: React.FC<QuranPageProps> = ({ surahId }) => {
     setOpenTafsirAyah(null);
 
     Promise.all([
-      fetch(`/api/quran/surah/${surahId}`).then((r) => (r.ok ? r.json() : Promise.reject(new Error('Gagal memuat surah')))),
-      fetch(`/api/quran/tafsir/${surahId}`).then((r) => (r.ok ? r.json() : null)),
+      fetch(apiUrl(`/api/quran/surah/${surahId}`)).then((r) => (r.ok ? r.json() : Promise.reject(new Error('Gagal memuat surah')))),
+      fetch(apiUrl(`/api/quran/tafsir/${surahId}`)).then((r) => (r.ok ? r.json() : null)),
     ])
       .then(([surahRes, tafsirRes]) => {
         if (surahRes?.surah) {
@@ -131,7 +132,7 @@ export const QuranPage: React.FC<QuranPageProps> = ({ surahId }) => {
     }
     let cancelled = false;
     const timer = setTimeout(() => {
-      fetch(`/api/search?q=${encodeURIComponent(q)}`)
+      fetch(apiUrl(`/api/search?q=${encodeURIComponent(q)}`))
         .then((r) => (r.ok ? r.json() : null))
         .then((d: UnifiedSearchResult | null) => {
           if (!cancelled && d) setUnifiedSearch(d);

@@ -15,6 +15,7 @@ import { ENCYCLOPEDIA_CATEGORIES } from '../data/encyclopediaData';
 import type { AyatItem, SurahSummary, UnifiedSearchResult } from '../types/app';
 import { TtsSpeechPlayer } from '../components/TtsSpeechPlayer';
 import { WhatsAppShareButton } from '../components/WhatsAppShareButton';
+import { apiUrl, assetUrl } from '../utils/appPaths';
 import {
   calculatePrayerTimes,
   calculateQibla,
@@ -42,7 +43,7 @@ export const HomePage: React.FC = () => {
 
   useEffect(() => {
     if (!globalSettings.home_config.show_daily_ayah) return;
-    fetch('/api/quran/daily-ayah', { cache: 'no-store' })
+    fetch(apiUrl('/api/quran/daily-ayah'), { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (d?.daily) setDailyAyah(d.daily);
@@ -64,7 +65,7 @@ export const HomePage: React.FC = () => {
     let cancelled = false;
     const handle = setTimeout(() => {
       setSearchingUnified(true);
-      fetch(`/api/search?q=${encodeURIComponent(q)}`)
+      fetch(apiUrl(`/api/search?q=${encodeURIComponent(q)}`))
         .then((r) => (r.ok ? r.json() : null))
         .then((data: UnifiedSearchResult | null) => {
           if (!cancelled && data) setUnifiedResult(data);
@@ -376,7 +377,7 @@ export const HomePage: React.FC = () => {
           <div className="relative h-64 overflow-hidden rounded-xl border border-[#E5DFD3] bg-[#EBE6DF] lg:h-full lg:min-h-[340px] dark:border-[#26322D] dark:bg-[#171F1C]">
             {!heroImgError ? (
               <img
-                src="/src/assets/images/hero_mushaf_archival_1796182937626.jpg"
+                src={assetUrl('/src/assets/images/hero_mushaf_archival_1796182937626.jpg')}
                 alt="Mushaf Al-Qur'an terbuka di atas rehal kayu jati dalam cahaya pagi"
                 referrerPolicy="no-referrer"
                 onError={() => setHeroImgError(true)}

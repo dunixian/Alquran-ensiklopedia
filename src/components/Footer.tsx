@@ -1,6 +1,7 @@
 import React from 'react';
 import { Moon, Sun } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { appHref } from '../utils/appPaths';
 
 export const Footer: React.FC = () => {
   const { globalSettings, effectiveTheme, setPersonalTheme, visitorPrefs, navigate } = useApp();
@@ -48,7 +49,7 @@ export const Footer: React.FC = () => {
               {directoryLinks.map((lnk) => (
                 <li key={lnk.path}>
                   <a
-                    href={lnk.path}
+                    href={appHref(lnk.path)}
                     onClick={(e) => {
                       e.preventDefault();
                       navigate(lnk.path);
