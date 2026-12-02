@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { Menu, Sparkles, X } from 'lucide-react';
+import { Menu, Moon, Sparkles, Sun, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 
 export const Navbar: React.FC = () => {
-  const { globalSettings, currentPath, navigate } = useApp();
+  const { globalSettings, currentPath, navigate, effectiveTheme, setPersonalTheme } = useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const visibleNavItems = [
@@ -28,9 +28,13 @@ export const Navbar: React.FC = () => {
     navigate(path);
   };
 
+  const toggleTheme = () => {
+    setPersonalTheme(effectiveTheme === 'dark' ? 'light' : 'dark');
+  };
+
   return (
     <header className="sticky top-0 z-40 border-b border-[#E5DFD3] bg-[#FBF9F5]/95 backdrop-blur-sm dark:border-[#26322D] dark:bg-[#0F1412]/95">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-8 px-4 py-3.5 sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-4 py-3.5 sm:px-6 lg:px-8">
         {/* Zona 1: Brand Title tunggal satu baris */}
         <a
           href="/"
@@ -74,7 +78,7 @@ export const Navbar: React.FC = () => {
           </span>
         </a>
 
-        {/* Zona 2: Tautan Navigasi Tunggal (5 item bersih, single-line) */}
+        {/* Zona 2: Tautan Navigasi Tunggal */}
         <nav className="hidden md:flex items-center gap-6" aria-label="Navigasi Utama">
           {visibleNavItems.map((item) => {
             const isActive =
@@ -100,13 +104,22 @@ export const Navbar: React.FC = () => {
           })}
         </nav>
 
-        {/* Zona 3: Satu Aksi Utama (AI Explorer) + Menu Mobile */}
-        <div className="flex items-center gap-3 shrink-0">
+        {/* Zona 3: Theme Toggle + AI Explorer + Menu Mobile */}
+        <div className="flex items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={effectiveTheme === 'dark' ? 'Ganti ke Mode Terang' : 'Ganti ke Mode Gelap'}
+            className="inline-flex items-center justify-center rounded-lg border border-[#E5DFD3] bg-white p-2 text-[#1C1917] transition-colors hover:bg-[#F3EFE6] dark:border-[#26322D] dark:bg-[#171F1C] dark:text-[#F2EFE9] dark:hover:bg-[#1E2824] min-h-[40px] min-w-[40px]"
+          >
+            {effectiveTheme === 'dark' ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4 text-[var(--app-accent)]" />}
+          </button>
+
           <button
             type="button"
             onClick={() => navigate('/explorer')}
             style={{ backgroundColor: 'var(--app-accent-base, #0F5132)' }}
-            className="hidden sm:inline-flex items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90 whitespace-nowrap shrink-0 min-h-[40px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+            className="hidden sm:inline-flex items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90 whitespace-nowrap shrink-0 min-h-[40px]"
           >
             <Sparkles className="h-3.5 w-3.5" />
             <span>AI Explorer</span>
@@ -116,7 +129,7 @@ export const Navbar: React.FC = () => {
             type="button"
             onClick={() => setMobileOpen((o) => !o)}
             aria-label={mobileOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
-            className="inline-flex md:hidden items-center justify-center rounded-lg border border-[#E5DFD3] p-2 text-[#1C1917] dark:border-[#26322D] dark:text-[#F2EFE9] min-h-[44px] min-w-[44px]"
+            className="inline-flex md:hidden items-center justify-center rounded-lg border border-[#E5DFD3] p-2 text-[#1C1917] dark:border-[#26322D] dark:text-[#F2EFE9] min-h-[40px] min-w-[40px]"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>

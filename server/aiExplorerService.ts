@@ -42,7 +42,11 @@ export function isGeminiConfigured(): boolean {
 }
 
 export function getGeminiModelName(): string {
-  return (process.env.GEMINI_MODEL || 'gemini-4-hydrogen').trim() || 'gemini-4-hydrogen';
+  const m = (process.env.GEMINI_MODEL || '').trim();
+  if (!m || m.startsWith('AIza') || m.length > 40 || (!m.includes('gemini') && !m.includes('genie'))) {
+    return 'gemini-4-hydrogen';
+  }
+  return m;
 }
 
 const MODE_INSTRUCTIONS: Record<AiExplorerMode, string> = {
@@ -217,7 +221,7 @@ ATURAN KEAKURATAN MUTLAK (WAJIB DIPATUHI):
     });
 
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 35000);
+    const timer = setTimeout(() => controller.abort(), 75000);
 
     const response = await ai.models.generateContent({
       model,

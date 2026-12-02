@@ -10,6 +10,7 @@ import {
   Send,
   Sparkles,
 } from 'lucide-react';
+import { TtsSpeechPlayer } from '../components/TtsSpeechPlayer';
 import { WhatsAppShareButton } from '../components/WhatsAppShareButton';
 import { useApp } from '../context/AppContext';
 import type { AiExplorerMode, AiExplorerResponsePayload } from '../types/app';
@@ -428,7 +429,10 @@ export const AiExplorerPage: React.FC = () => {
                   </h2>
                 </div>
 
-                <WhatsAppShareButton directTitle={turn.query} directText={shareBody} />
+                <div className="flex flex-wrap items-center gap-2">
+                  <TtsSpeechPlayer textToSpeak={response.answerMarkdown || turn.query} title="Dengarkan AI" />
+                  <WhatsAppShareButton directTitle={turn.query} directText={shareBody} />
+                </div>
               </div>
 
               {response.notice && (

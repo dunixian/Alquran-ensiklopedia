@@ -50,7 +50,10 @@ if (file_exists($configPath)) {
 $aiConfigPath = __DIR__ . '/../config/ai.php';
 $aiConfig = file_exists($aiConfigPath) ? require $aiConfigPath : ['gemini_api_key' => '', 'gemini_model' => 'gemini-4-hydrogen'];
 $geminiApiKey = trim((string)($aiConfig['gemini_api_key'] ?? getenv('GEMINI_API_KEY') ?? ''));
-$geminiModel = trim((string)($aiConfig['gemini_model'] ?? getenv('GEMINI_MODEL') ?? 'gemini-4-hydrogen')) ?: 'gemini-4-hydrogen';
+$geminiModel = trim((string)($aiConfig['gemini_model'] ?? getenv('GEMINI_MODEL') ?? 'gemini-4-hydrogen'));
+if ($geminiModel === '' || str_starts_with($geminiModel, 'AIza') || strlen($geminiModel) > 40 || (!str_contains($geminiModel, 'gemini') && !str_contains($geminiModel, 'genie'))) {
+    $geminiModel = 'gemini-4-hydrogen';
+}
 
 function httpGetJson(string $url, int $timeoutSec = 10): ?array {
     if (function_exists('curl_init')) {

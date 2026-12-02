@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Check, Copy, MessageCircle, Share2 } from 'lucide-react';
+import { Check, Copy, MessageCircle, Share2, Sparkles } from 'lucide-react';
+import { WhatsappStatusCardModal } from './WhatsappStatusCardModal';
 
 export interface ShareVersePayload {
   surahName: string;
@@ -31,6 +32,7 @@ export const WhatsAppShareButton: React.FC<WhatsAppShareButtonProps> = ({
 }) => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [statusModalOpen, setStatusModalOpen] = useState(false);
 
   const buildVerseText = (variant: 'ayat' | 'ayat_arti' | 'ayat_arti_tafsir'): string => {
     if (!verse) return '';
@@ -103,82 +105,106 @@ export const WhatsAppShareButton: React.FC<WhatsAppShareButtonProps> = ({
   }
 
   return (
-    <div className="relative inline-flex items-center gap-1.5">
-      <button
-        type="button"
-        onClick={() => setMenuOpen((o) => !o)}
-        className={`inline-flex items-center gap-1.5 rounded-lg border border-[#E5DFD3] text-xs font-medium text-[#1C1917] transition-colors hover:bg-[#F3EFE6] dark:border-[#26322D] dark:text-[#F2EFE9] dark:hover:bg-[#1F2925] min-h-[36px] whitespace-nowrap ${
-          compact ? 'px-2.5 py-1.5' : 'px-3 py-1.5'
-        }`}
-      >
-        <Share2 className="h-3.5 w-3.5 text-[var(--app-accent)]" />
-        <span>{copied ? 'Tersalin' : label}</span>
-      </button>
-
-      {menuOpen && (
-        <div
-          className="absolute right-0 top-full z-30 mt-1.5 w-60 rounded-xl border border-[#DCD5C7] bg-white p-2 shadow-lg dark:border-[#2B3933] dark:bg-[#171F1C]"
-          onMouseLeave={() => setMenuOpen(false)}
+    <>
+      <div className="relative inline-flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={() => setMenuOpen((o) => !o)}
+          className={`inline-flex items-center gap-1.5 rounded-lg border border-[#E5DFD3] text-xs font-medium text-[#1C1917] transition-colors hover:bg-[#F3EFE6] dark:border-[#26322D] dark:text-[#F2EFE9] dark:hover:bg-[#1F2925] min-h-[36px] whitespace-nowrap ${
+            compact ? 'px-2.5 py-1.5' : 'px-3 py-1.5'
+          }`}
         >
-          <p className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#78716C] dark:text-[#96A49E]">
-            Bagikan ke WhatsApp
-          </p>
-          <a
-            href={buildWhatsAppUrl(buildVerseText('ayat'))}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => setMenuOpen(false)}
-            className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-[#1C1917] hover:bg-[#F3EFE6] dark:text-[#F2EFE9] dark:hover:bg-[#1F2925]"
+          <Share2 className="h-3.5 w-3.5 text-[var(--app-accent)]" />
+          <span>{copied ? 'Tersalin' : label}</span>
+        </button>
+
+        {menuOpen && (
+          <div
+            className="absolute right-0 top-full z-30 mt-1.5 w-64 rounded-xl border border-[#DCD5C7] bg-white p-2 shadow-lg dark:border-[#2B3933] dark:bg-[#171F1C]"
+            onMouseLeave={() => setMenuOpen(false)}
           >
-            <MessageCircle className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-            <span>Ayat Saja (Arab)</span>
-          </a>
-          <a
-            href={buildWhatsAppUrl(buildVerseText('ayat_arti'))}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => setMenuOpen(false)}
-            className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-[#1C1917] hover:bg-[#F3EFE6] dark:text-[#F2EFE9] dark:hover:bg-[#1F2925]"
-          >
-            <MessageCircle className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-            <span>Ayat + Terjemahan</span>
-          </a>
-          {verse.tafsirText && (
+            <p className="px-2 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#78716C] dark:text-[#96A49E]">
+              Bagikan ke WhatsApp
+            </p>
             <a
-              href={buildWhatsAppUrl(buildVerseText('ayat_arti_tafsir'))}
+              href={buildWhatsAppUrl(buildVerseText('ayat'))}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => setMenuOpen(false)}
               className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-[#1C1917] hover:bg-[#F3EFE6] dark:text-[#F2EFE9] dark:hover:bg-[#1F2925]"
             >
               <MessageCircle className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-              <span>Ayat + Arti + Tafsir</span>
+              <span>Ayat Saja (Arab)</span>
             </a>
-          )}
+            <a
+              href={buildWhatsAppUrl(buildVerseText('ayat_arti'))}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setMenuOpen(false)}
+              className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-[#1C1917] hover:bg-[#F3EFE6] dark:text-[#F2EFE9] dark:hover:bg-[#1F2925]"
+            >
+              <MessageCircle className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+              <span>Ayat + Terjemahan</span>
+            </a>
+            {verse.tafsirText && (
+              <a
+                href={buildWhatsAppUrl(buildVerseText('ayat_arti_tafsir'))}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMenuOpen(false)}
+                className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-[#1C1917] hover:bg-[#F3EFE6] dark:text-[#F2EFE9] dark:hover:bg-[#1F2925]"
+              >
+                <MessageCircle className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                <span>Ayat + Arti + Tafsir</span>
+              </a>
+            )}
 
-          <div className="my-1 border-t border-[#E5DFD3] dark:border-[#26322D]" />
-
-          <button
-            type="button"
-            onClick={() => void handleCopy(buildVerseText(verse.tafsirText ? 'ayat_arti_tafsir' : 'ayat_arti'))}
-            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-[#1C1917] hover:bg-[#F3EFE6] dark:text-[#F2EFE9] dark:hover:bg-[#1F2925]"
-          >
-            <Copy className="h-3.5 w-3.5 shrink-0" />
-            <span>Salin Teks Lengkap</span>
-          </button>
-
-          {typeof navigator !== 'undefined' && 'share' in navigator && (
             <button
               type="button"
-              onClick={() => void handleNativeShare(buildVerseText('ayat_arti'))}
+              onClick={() => {
+                setMenuOpen(false);
+                setStatusModalOpen(true);
+              }}
+              className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-semibold text-[var(--app-accent)] hover:bg-[#F3EFE6] dark:hover:bg-[#1F2925]"
+            >
+              <Sparkles className="h-3.5 w-3.5 shrink-0" />
+              <span>Buat Kartu Status 9:16</span>
+            </button>
+
+            <div className="my-1 border-t border-[#E5DFD3] dark:border-[#26322D]" />
+
+            <button
+              type="button"
+              onClick={() => void handleCopy(buildVerseText(verse.tafsirText ? 'ayat_arti_tafsir' : 'ayat_arti'))}
               className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-[#1C1917] hover:bg-[#F3EFE6] dark:text-[#F2EFE9] dark:hover:bg-[#1F2925]"
             >
-              <Share2 className="h-3.5 w-3.5 shrink-0" />
-              <span>Bagikan lewat Perangkat</span>
+              <Copy className="h-3.5 w-3.5 shrink-0" />
+              <span>Salin Teks Lengkap</span>
             </button>
-          )}
-        </div>
-      )}
-    </div>
+
+            {typeof navigator !== 'undefined' && 'share' in navigator && (
+              <button
+                type="button"
+                onClick={() => void handleNativeShare(buildVerseText('ayat_arti'))}
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-[#1C1917] hover:bg-[#F3EFE6] dark:text-[#F2EFE9] dark:hover:bg-[#1F2925]"
+              >
+                <Share2 className="h-3.5 w-3.5 shrink-0" />
+                <span>Bagikan lewat Perangkat</span>
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+
+      <WhatsappStatusCardModal
+        isOpen={statusModalOpen}
+        onClose={() => setStatusModalOpen(false)}
+        surahName={verse.surahName}
+        surahNumber={verse.surahNumber}
+        ayahNumber={verse.ayahNumber}
+        arabicText={verse.arabicText}
+        translationText={verse.translationText}
+      />
+    </>
   );
 };

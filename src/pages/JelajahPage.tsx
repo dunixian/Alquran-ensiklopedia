@@ -8,6 +8,7 @@ import {
   Search,
   Sparkles,
 } from 'lucide-react';
+import { TtsSpeechPlayer } from '../components/TtsSpeechPlayer';
 import { WhatsAppShareButton } from '../components/WhatsAppShareButton';
 import { useApp } from '../context/AppContext';
 import {
@@ -72,6 +73,10 @@ export const JelajahPage: React.FC<JelajahPageProps> = ({ slug }) => {
           </button>
 
           <div className="flex flex-wrap items-center gap-2">
+            <TtsSpeechPlayer
+              textToSpeak={`${activeArticle.title}. ${activeArticle.summary}. ${activeArticle.fullExplanation}`}
+              title="Dengarkan Kajian"
+            />
             <button
               type="button"
               onClick={() =>
