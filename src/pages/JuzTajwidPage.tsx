@@ -3,6 +3,7 @@ import { ArrowRight, BookMarked, BookOpen, Compass, Search, Sparkles } from 'luc
 import { useApp } from '../context/AppContext';
 import { JUZ_30_CATALOG } from '../data/juzData';
 import { IBADAH_GUIDES, TAJWID_LESSONS, type TajwidLesson } from '../data/learningData';
+import { TtsSpeechPlayer } from '../components/TtsSpeechPlayer';
 import { WhatsAppShareButton } from '../components/WhatsAppShareButton';
 
 interface JuzTajwidPageProps {
@@ -150,11 +151,17 @@ export const JuzTajwidPage: React.FC<JuzTajwidPageProps> = ({ initialTab }) => {
                     <ArrowRight className="h-3.5 w-3.5" />
                   </button>
 
-                  <WhatsAppShareButton
-                    directTitle={j.label}
-                    directText={`Rentang Bacaan: ${j.startSurahName} (${j.startSurah}:${j.startAyah}) hingga ${j.endSurahName} (${j.endSurah}:${j.endAyah}).\nInti Tema: ${j.themeHighlight}`}
-                    compact
-                  />
+                  <div className="flex flex-wrap items-center gap-2">
+                    <TtsSpeechPlayer
+                      title="Dengarkan"
+                      textToSpeak={`${j.label}. Mulai ${j.startSurahName} ayat ${j.startAyah} hingga ${j.endSurahName} ayat ${j.endAyah}. ${j.themeHighlight}`}
+                    />
+                    <WhatsAppShareButton
+                      directTitle={j.label}
+                      directText={`Rentang Bacaan: ${j.startSurahName} (${j.startSurah}:${j.startAyah}) hingga ${j.endSurahName} (${j.endSurah}:${j.endAyah}).\nInti Tema: ${j.themeHighlight}`}
+                      compact
+                    />
+                  </div>
                 </div>
               </article>
             ))}
@@ -208,11 +215,17 @@ export const JuzTajwidPage: React.FC<JuzTajwidPageProps> = ({ initialTab }) => {
                         {lesson.title}
                       </h3>
                     </div>
-                    <WhatsAppShareButton
-                      directTitle={`Pelajaran Tajwid: ${lesson.title}`}
-                      directText={`${lesson.definition}\n\nHuruf: ${lesson.lettersLatin}\nTips Latihan: ${lesson.practiceTip}`}
-                      compact
-                    />
+                    <div className="flex flex-wrap items-center gap-2">
+                      <TtsSpeechPlayer
+                        title="Dengarkan"
+                        textToSpeak={`${lesson.title}. ${lesson.definition}. Huruf terkait: ${lesson.lettersLatin}. Tips praktik: ${lesson.practiceTip}`}
+                      />
+                      <WhatsAppShareButton
+                        directTitle={`Pelajaran Tajwid: ${lesson.title}`}
+                        directText={`${lesson.definition}\n\nHuruf: ${lesson.lettersLatin}\nTips Latihan: ${lesson.practiceTip}`}
+                        compact
+                      />
+                    </div>
                   </div>
 
                   <p className="mt-3 text-sm leading-relaxed text-[#292524] dark:text-[#D5DDD9]">
@@ -275,13 +288,21 @@ export const JuzTajwidPage: React.FC<JuzTajwidPageProps> = ({ initialTab }) => {
                   <div>
                     <div className="flex items-start justify-between gap-2">
                       <Compass className="h-5 w-5 text-[var(--app-accent)] shrink-0" />
-                      <WhatsAppShareButton
-                        directTitle={guide.title}
-                        directText={`${guide.subtitle}\n\n${guide.steps
-                          .map((s) => `${s.stepNumber}. ${s.title}: ${s.detail}`)
-                          .join('\n')}`}
-                        compact
-                      />
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <TtsSpeechPlayer
+                          title="Dengarkan"
+                          textToSpeak={`${guide.title}. ${guide.subtitle}. ${guide.steps
+                            .map((s) => `Langkah ${s.stepNumber}: ${s.title}. ${s.detail}`)
+                            .join(' ')}`}
+                        />
+                        <WhatsAppShareButton
+                          directTitle={guide.title}
+                          directText={`${guide.subtitle}\n\n${guide.steps
+                            .map((s) => `${s.stepNumber}. ${s.title}: ${s.detail}`)
+                            .join('\n')}`}
+                          compact
+                        />
+                      </div>
                     </div>
                     <h3 className="mt-3 font-display text-xl font-semibold text-[#1C1917] dark:text-[#F2EFE9]">
                       {guide.title}

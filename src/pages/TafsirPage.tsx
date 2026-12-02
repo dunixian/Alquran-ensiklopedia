@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { BookOpenText, Sparkles } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { TtsSpeechPlayer } from '../components/TtsSpeechPlayer';
 import { WhatsAppShareButton } from '../components/WhatsAppShareButton';
 import type { SurahDetail, TafsirAyatItem } from '../types/app';
 
@@ -94,8 +95,19 @@ export const TafsirPage: React.FC = () => {
         </div>
       </section>
 
-      <div className="mt-4 text-xs text-[#78716C] dark:text-[#96A49E]">
-        Sumber rujukan: {tafsirSource || 'Kementerian Agama RI'}
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-[#78716C] dark:text-[#96A49E]">
+        <span>Sumber rujukan: {tafsirSource || 'Kementerian Agama RI'}</span>
+        {tafsirList.length > 0 && (
+          <TtsSpeechPlayer
+            title={`Dengarkan Seluruh Tafsir (${tafsirList.length} Ayat)`}
+            textToSpeak={tafsirList
+              .map(
+                (t) =>
+                  `Tafsir Surah ${surahDetail?.namaLatin || selectedSurah} ayat ${t.ayat}. ${t.teks}`
+              )
+              .join(' ')}
+          />
+        )}
       </div>
 
       {loading ? (
@@ -128,6 +140,14 @@ export const TafsirPage: React.FC = () => {
                     QS. {surahLabel} [{selectedSurah}] : Ayat {item.ayat}
                   </p>
                   <div className="flex flex-wrap items-center gap-2">
+                    <TtsSpeechPlayer
+                      title="Dengarkan Tafsir"
+                      textToSpeak={
+                        matchedAyat
+                          ? `Surah ${surahLabel} ayat ${item.ayat}. Artinya: ${matchedAyat.teksIndonesia}. Tafsir: ${item.teks}`
+                          : `Tafsir Surah ${surahLabel} ayat ${item.ayat}. ${item.teks}`
+                      }
+                    />
                     {matchedAyat ? (
                       <WhatsAppShareButton
                         verse={{

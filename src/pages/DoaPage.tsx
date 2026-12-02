@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import { DOA_HARIAN_LIST } from '../data/doaData';
+import { TtsSpeechPlayer } from '../components/TtsSpeechPlayer';
 import { WhatsAppShareButton } from '../components/WhatsAppShareButton';
 
 export const DoaPage: React.FC = () => {
@@ -79,11 +80,17 @@ export const DoaPage: React.FC = () => {
                   {doa.category} · {doa.source}
                 </span>
               </div>
-              <WhatsAppShareButton
-                directTitle={doa.title}
-                directText={`${doa.arabic}\n\n${doa.latin}\n\nArtinya:\n“${doa.translation}”\n\nSumber: ${doa.source}`}
-                compact
-              />
+              <div className="flex flex-wrap items-center gap-2">
+                <TtsSpeechPlayer
+                  title="Dengarkan"
+                  textToSpeak={`${doa.title}. Artinya: ${doa.translation}. Sumber: ${doa.source}`}
+                />
+                <WhatsAppShareButton
+                  directTitle={doa.title}
+                  directText={`${doa.arabic}\n\n${doa.latin}\n\nArtinya:\n“${doa.translation}”\n\nSumber: ${doa.source}`}
+                  compact
+                />
+              </div>
             </div>
 
             <p className="mt-5 text-right font-arabic text-2xl leading-[2.2] text-[#1C1917] sm:text-3xl dark:text-[#F2EFE9]">

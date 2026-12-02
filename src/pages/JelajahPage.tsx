@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -32,6 +32,27 @@ export const JelajahPage: React.FC<JelajahPageProps> = ({ slug }) => {
     return valid ? (cat as EncyclopediaCategoryId) : 'semua';
   });
   const [search, setSearch] = useState('');
+  const articlesSectionRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const cat = params.get('kategori');
+    if (cat && ENCYCLOPEDIA_CATEGORIES.some((c) => c.id === cat)) {
+      setSelectedCategory(cat as EncyclopediaCategoryId);
+      setTimeout(() => {
+        articlesSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 80);
+    } else if (!slug && !cat) {
+      setSelectedCategory('semua');
+    }
+  }, [slug]);
+
+  const handleSelectCategory = (catId: EncyclopediaCategoryId | 'semua') => {
+    setSelectedCategory(catId);
+    setTimeout(() => {
+      articlesSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 50);
+  };
 
   const activeArticle = useMemo(() => (slug ? getArticleBySlug(slug) || null : null), [slug]);
 
@@ -74,8 +95,8 @@ export const JelajahPage: React.FC<JelajahPageProps> = ({ slug }) => {
 
           <div className="flex flex-wrap items-center gap-2">
             <TtsSpeechPlayer
-              textToSpeak={`${activeArticle.title}. ${activeArticle.summary}. ${activeArticle.fullExplanation}`}
-              title="Dengarkan Kajian"
+              textToSpeak={`${activeArticle.title}. ${activeArticle.summary}. ${activeArticle.fullExplanation}. Penjelasan tafsir: ${activeArticle.tafsirSummary}. Hikmah: ${activeArticle.hikmah.join('. ')}`}
+              title="Dengarkan Kajian Lengkap"
             />
             <button
               type="button"
@@ -376,7 +397,7 @@ export const JelajahPage: React.FC<JelajahPageProps> = ({ slug }) => {
 
           <button
             type="button"
-            onClick={() => setSelectedCategory('semua')}
+            onClick={() => handleSelectCategory('semua')}
             className={`rounded-lg border px-3.5 py-2 text-xs font-semibold min-h-[42px] ${
               selectedCategory === 'semua'
                 ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)] text-[#1C1917] dark:text-[#F2EFE9]'
@@ -397,7 +418,7 @@ export const JelajahPage: React.FC<JelajahPageProps> = ({ slug }) => {
             <button
               key={cat.id}
               type="button"
-              onClick={() => setSelectedCategory(isActive ? 'semua' : cat.id)}
+              onClick={() => handleSelectCategory(isActive ? 'semua' : cat.id)}
               className={`rounded-xl border p-4 text-left transition-colors ${
                 isActive
                   ? 'border-[var(--app-accent)] bg-[var(--app-accent-soft)]'
@@ -420,7 +441,7 @@ export const JelajahPage: React.FC<JelajahPageProps> = ({ slug }) => {
       </section>
 
       {/* Daftar Artikel Ensiklopedia */}
-      <section className="mt-8">
+      <section ref={articlesSectionRef} className="mt-8 scroll-mt-24">
         <div className="flex items-baseline justify-between gap-2">
           <h2 className="font-display text-2xl font-semibold text-[#1C1917] dark:text-[#F2EFE9]">
             {selectedCategory === 'semua'
@@ -436,18 +457,21 @@ export const JelajahPage: React.FC<JelajahPageProps> = ({ slug }) => {
           {filteredArticles.map((art) => (
             <article
               key={art.slug}
-              className="flex flex-col justify-between rounded-xl border border-[#E5DFD3] bg-white p-6 transition-colors hover:border-[var(--app-accent)] dark:border-[#26322D] dark:bg-[#171F1C]"
+              onClick={() => navigate(`/jelajah/${art.slug}`)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  navigate(`/jelajah/${art.slug}`);
+                }
+              }}
+              className="group flex cursor-pointer flex-col justify-between rounded-xl border border-[#E5DFD3] bg-white p-6 transition-colors hover:border-[var(--app-accent)] dark:border-[#26322D] dark:bg-[#171F1C]"
             >
               <div>
                 <p className="text-xs font-medium text-[var(--app-accent)]">{art.categoryLabel}</p>
-                <h3 className="mt-1 font-display text-xl font-semibold text-[#1C1917] dark:text-[#F2EFE9]">
-                  <button
-                    type="button"
-                    onClick={() => navigate(`/jelajah/${art.slug}`)}
-                    className="text-left hover:underline"
-                  >
-                    {art.title}
-                  </button>
+                <h3 className="mt-1 font-display text-xl font-semibold text-[#1C1917] group-hover:text-[var(--app-accent)] dark:text-[#F2EFE9]">
+                  {art.title}
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-[#57534E] dark:text-[#A3ADA8]">
                   {art.summary}
@@ -462,14 +486,10 @@ export const JelajahPage: React.FC<JelajahPageProps> = ({ slug }) => {
                     </span>
                   )}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => navigate(`/jelajah/${art.slug}`)}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--app-accent)] hover:underline"
-                >
-                  <span>Baca Kajian Lengkap</span>
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--app-accent)] group-hover:underline">
+                  <span>Buka Kajian Lengkap</span>
                   <ArrowRight className="h-3.5 w-3.5" />
-                </button>
+                </span>
               </div>
             </article>
           ))}

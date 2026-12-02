@@ -13,6 +13,7 @@ import {
 import { useApp } from '../context/AppContext';
 import { ENCYCLOPEDIA_CATEGORIES } from '../data/encyclopediaData';
 import type { AyatItem, SurahSummary, UnifiedSearchResult } from '../types/app';
+import { TtsSpeechPlayer } from '../components/TtsSpeechPlayer';
 import { WhatsAppShareButton } from '../components/WhatsAppShareButton';
 import {
   calculatePrayerTimes,
@@ -542,6 +543,10 @@ export const HomePage: React.FC = () => {
               </h2>
             </div>
             <div className="flex flex-wrap items-center gap-2">
+              <TtsSpeechPlayer
+                title="Dengarkan Arti"
+                textToSpeak={`Surah ${dailyAyah.surah.namaLatin} ayat ${dailyAyah.ayat.nomorAyat}. Artinya: ${dailyAyah.ayat.teksIndonesia}`}
+              />
               <WhatsAppShareButton
                 verse={{
                   surahName: dailyAyah.surah.namaLatin,
